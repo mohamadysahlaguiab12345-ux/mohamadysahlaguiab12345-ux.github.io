@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mohamad Ysah Omar Laguiab, RCE | Civil Engineering & BIM Portfolio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              900: '#0F2342',
+              800: '#1B365D',
+              700: '#27497A',
+              50: '#F0F4F9',
+            },
+            slate: {
+              850: '#1E293B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Subtle architectural blueprint grid background */
+    .blueprint-bg {
+      background-color: #F8FAFC;
+      background-image: 
+        linear-gradient(to right, rgba(27, 54, 93, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(27, 54, 93, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .page-transition {
+      animation: fadeSlideIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="blueprint-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-lg border border-navy-700 text-sm font-medium transition-all">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeLightbox(event)">
+    <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h3 id="lightbox-title" class="font-semibold text-navy-800 text-sm sm:text-base">Deliverable Preview</h3>
+          <p id="lightbox-subtitle" class="text-xs text-slate-500 font-mono">Technical Sheet</p>
+        </div>
+        <button onclick="closeLightbox()" class="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="lightbox-body" class="p-4 sm:p-6 bg-slate-100 flex items-center justify-center max-h-[75vh] overflow-auto">
+        <!-- Injected visual content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Top Navigation Bar (Multi-Page Website Style) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand / Logo -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-lg bg-navy-800 text-white flex items-center justify-center font-mono font-bold text-sm tracking-tighter shadow-sm group-hover:bg-navy-700 transition">
+            ML
+          </div>
+          <div>
+            <div class="font-bold text-navy-900 text-sm sm:text-base leading-tight group-hover:text-navy-700 transition">
+              Mohamad Ysah Omar Laguiab, <span class="text-navy-700">RCE</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-500">Civil Engineer • BIM/CAD • Estimator</div>
+          </div>
+        </button>
+
+        <!-- Navigation Links (Pages) -->
+        <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="Main Navigation">
+          <button onclick="navigateTo('home')" data-nav="home" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition">Home</button>
+          <button onclick="navigateTo('projects')" data-nav="projects" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition">Projects &amp; Skills</button>
+          <button onclick="navigateTo('academics')" data-nav="academics" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition">Academics</button>
+          <button onclick="navigateTo('credentials')" data-nav="credentials" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition">Credentials</button>
+          <button onclick="navigateTo('contact')" data-nav="contact" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition">Contact Info</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- =====================================================================
+         PAGE 1: HOME
+    ====================================================================== -->
+    <section id="page-home" class="page-view page-transition space-y-10">
+      <!-- Hero Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-40 h-40 bg-navy-50 rounded-bl-full -mr-10 -mt-10 pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row-reverse md:items-center gap-8 md:gap-12">
+          <!-- Professional photo: put your picture at images/profile.jpg (portrait, ~4:5). Falls back to initials until then. -->
+          <div class="shrink-0 mx-auto md:mx-0">
+            <div class="relative w-44 h-56 sm:w-56 sm:h-72 rounded-2xl overflow-hidden bg-gradient-to-br from-navy-800 to-navy-900 ring-4 ring-white shadow-lg border border-slate-200">
+              <div class="absolute inset-0 flex items-center justify-center font-mono font-bold text-5xl text-white/70 tracking-tighter">ML</div>
+              <img src="images/profile.jpg" alt="Portrait of Mohamad Ysah Omar Laguiab, RCE" class="absolute inset-0 w-full h-full object-cover object-top" onerror="this.remove()">
+            </div>
+          </div>
+
+          <div class="flex-1 max-w-3xl space-y-5">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-navy-50 border border-navy-800/15 text-navy-800 text-xs font-mono font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              PRC Licensed Civil Engineer (RCE) • Safety Officer 2 (SO2)
+            </div>
+
+            <div class="space-y-2">
+              <h1 class="text-2xl sm:text-4xl font-extrabold text-navy-900 tracking-tight">Mohamad Ysah Omar Laguiab, RCE</h1>
+              <p class="text-sm sm:text-lg font-semibold text-slate-600">
+                Civil Engineer <span class="text-slate-300 mx-1">|</span> Structural &amp; CAD/Revit Drafter <span class="text-slate-300 mx-1">|</span> Quantity Surveyor &amp; Estimator
+              </p>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Licensed Civil Engineer and Safety Officer 2 (SO2) specializing in finite element structural analysis (<span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-navy-800">Midas Gen</span>, <span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-navy-800">ETABS</span>), architectural and structural drafting (<span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-navy-800">AutoCAD</span>, <span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-navy-800">Revit</span>), and quantity takeoffs grounded in <span class="font-medium text-slate-800">NSCP 2015</span>, <span class="font-medium text-slate-800">ASCE 7-05</span>, <span class="font-medium text-slate-800">UBC 1997</span>, and <span class="font-medium text-slate-800">FEMA 547</span>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button onclick="navigateTo('projects')" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm shadow-sm transition">
+                <span>Explore Projects</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+              </button>
+              <button onclick="navigateTo('contact')" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-navy-800 border border-slate-300 font-semibold text-sm transition">
+                <span>Contact Info</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Capabilities Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-mono uppercase tracking-wider text-navy-700 font-semibold mb-1.5">01 / Structural &amp; Seismic</div>
+          <h2 class="font-bold text-slate-900 text-base mb-1.5">Finite Element Modeling</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Linear seismic evaluations, drift &amp; story shear comparisons, and retrofit concept modeling in Midas Gen and ETABS.
+          </p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-mono uppercase tracking-wider text-navy-700 font-semibold mb-1.5">02 / CAD &amp; BIM</div>
+          <h2 class="font-bold text-slate-900 text-base mb-1.5">2D Drafting &amp; 3D Revit</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            General arrangement plans, structural framing &amp; foundation layouts, sections, and clean annotation standards.
+          </p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-mono uppercase tracking-wider text-navy-700 font-semibold mb-1.5">03 / Estimation</div>
+          <h2 class="font-bold text-slate-900 text-base mb-1.5">Quantity Takeoff &amp; BOQ</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Color-coded plan markups in Bluebeam paired with structured, formula-driven Bill of Quantities in MS Excel.
+          </p>
+        </div>
+      </div>
+
+      <!-- Major Projects (rendered from SITE config) -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-navy-900">Major Projects</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Select a project to view its images and documentation.</p>
+          </div>
+          <span class="text-xs font-mono text-slate-500 bg-white px-3 py-1 rounded-lg border border-slate-200 self-start sm:self-auto">3 Major Projects</span>
+        </div>
+        <div id="home-featured" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE 2: PROJECTS & SKILLS
+    ====================================================================== -->
+    <section id="page-projects" class="page-view page-transition hidden space-y-8">
+      <!-- Top Back Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-navy-800 border border-slate-200 text-xs sm:text-sm font-semibold shadow-sm transition">
+          <span>← Back to Home</span>
+        </button>
+        <div class="text-xs font-mono text-slate-500">Page 2 of 5 • Projects &amp; Skills</div>
+      </div>
+
+      <!-- Page Header + Skills -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="space-y-1.5">
+          <h1 class="text-xl sm:text-3xl font-extrabold text-navy-900">Projects &amp; Skills</h1>
+          <p class="text-xs sm:text-sm text-slate-600">Three major engineering projects, additional works, and the tools and standards behind them.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-1">
+          <div class="space-y-2">
+            <div class="text-xs font-mono uppercase tracking-wider text-navy-700 font-semibold">Structural Analysis</div>
+            <div class="flex flex-wrap gap-1.5"><span class="text-[11px] font-mono bg-navy-50 text-navy-800 px-2 py-0.5 rounded font-medium">Midas Gen</span><span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded">ETABS</span><span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded">SHADE Atlas</span></div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-mono uppercase tracking-wider text-navy-700 font-semibold">CAD &amp; BIM</div>
+            <div class="flex flex-wrap gap-1.5"><span class="text-[11px] font-mono bg-navy-50 text-navy-800 px-2 py-0.5 rounded font-medium">AutoCAD</span><span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded">Revit</span></div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-mono uppercase tracking-wider text-navy-700 font-semibold">Estimation</div>
+            <div class="flex flex-wrap gap-1.5"><span class="text-[11px] font-mono bg-navy-50 text-navy-800 px-2 py-0.5 rounded font-medium">Bluebeam</span><span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded">MS Excel (BOQ)</span></div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-mono uppercase tracking-wider text-navy-700 font-semibold">Codes &amp; Standards</div>
+            <div class="flex flex-wrap gap-1.5"><span class="text-[11px] font-mono bg-navy-50 text-navy-800 px-2 py-0.5 rounded font-medium">NSCP 2015</span><span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded">ASCE 7-05</span><span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded">UBC 1997</span><span class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded">FEMA 547</span></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+          <span class="text-xs font-mono text-slate-500 self-center mr-1">Jump to:</span>
+          <button onclick="navigateTo('projects','hospital')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">RC Hospital</button>
+          <button onclick="navigateTo('projects','steel')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Steel Academic Building</button>
+          <button onclick="navigateTo('projects','revit')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Revit RC Building</button>
+          <button onclick="navigateTo('projects','other')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Other Projects</button>
+          <button onclick="navigateTo('projects','experience')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Experience</button>
+        </div>
+      </div>
+
+      <!-- Major projects (rendered from SITE config) -->
+      <div class="space-y-5">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-md bg-navy-800 text-white font-mono text-xs font-semibold">MAJOR</span>
+          <h2 class="text-lg sm:text-xl font-bold text-navy-900">Major Projects</h2>
+        </div>
+        <div id="major-projects" class="space-y-8"></div>
+      </div>
+
+      <!-- Other projects (pictures only) -->
+      <div id="section-other" class="scroll-mt-24 space-y-5">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-md bg-slate-700 text-white font-mono text-xs font-semibold">OTHER</span>
+          <h2 class="text-lg sm:text-xl font-bold text-navy-900">Other Projects</h2>
+        </div>
+        <div id="other-projects" class="space-y-6"></div>
+      </div>
+
+      <!-- Engineering Experience -->
+      <div id="section-experience" class="scroll-mt-24">
+        <!-- Engineering Experience -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h2 class="text-lg font-bold text-navy-900 border-b border-slate-100 pb-3">Engineering Experience</h2>
+          <div class="relative pl-5 border-l-2 border-navy-800 space-y-2">
+            <div class="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-navy-800"></div>
+            <div class="text-xs font-mono text-navy-700 font-semibold">April 2025 – June 2025</div>
+            <h3 class="font-bold text-slate-900 text-base">Civil Engineering Intern</h3>
+            <div class="text-xs sm:text-sm font-medium text-slate-600">AC Pama Engineering Consultancy</div>
+            <ul class="text-xs sm:text-sm text-slate-600 space-y-1.5 list-disc pl-4 pt-1 leading-relaxed">
+              <li>Conducted preliminary structural analysis and load assessments for mid-rise academic buildings, steel roof trusses, and ancillary structures.</li>
+              <li>Performed on-site construction inspections to verify compliance with approved structural and architectural plans, checking reinforcement and framing accuracy prior to concrete pouring.</li>
+              <li>Assisted senior engineers in reviewing structural detailing and preparing technical documentation.</li>
+            </ul>
+            <!-- Certificate of completion (rendered from SITE config) -->
+            <div id="experience-cert"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE 3: ACADEMICS
+    ====================================================================== -->
+    <section id="page-academics" class="page-view page-transition hidden space-y-8">
+      <!-- Top Back Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-navy-800 border border-slate-200 text-xs sm:text-sm font-semibold shadow-sm transition">
+          <span>← Back to Home</span>
+        </button>
+        <div class="text-xs font-mono text-slate-500">Page 3 of 5 • Academics</div>
+      </div>
+
+      <h1 class="text-xl sm:text-3xl font-extrabold text-navy-900">Academics</h1>
+
+      <!-- Education -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+        <h2 class="text-lg font-bold text-navy-900 border-b border-slate-100 pb-3">Education</h2>
+        <div class="text-xs font-mono text-navy-700 font-semibold">Graduated May 2026</div>
+        <h3 class="font-bold text-slate-900 text-base">Bachelor of Science in Civil Engineering</h3>
+        <p class="text-xs sm:text-sm text-slate-600">Mapúa Malayan Colleges Mindanao — Davao City, Philippines</p>
+      </div>
+
+      <!-- Undergraduate Thesis -->
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-md bg-navy-800 text-white font-mono text-xs font-semibold">THESIS</span>
+        <h2 class="text-lg sm:text-xl font-bold text-navy-900">Undergraduate Thesis</h2>
+      </div>
+
+      <!-- Case Study Header Card -->
+      <div id="section-thesis" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-md bg-navy-800 text-white text-xs font-mono font-medium">UNDERGRADUATE THESIS</span>
+          <span class="px-2.5 py-1 rounded-md bg-navy-50 text-navy-800 text-xs font-mono">Midas Gen</span>
+          <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-mono">SHADE Atlas</span>
+          <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-mono">ASCE 7-05 / NSCP 2015</span>
+          <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-mono">FEMA 547</span>
+        </div>
+
+        <h1 class="text-xl sm:text-3xl font-extrabold text-navy-900 leading-tight">
+          Linear Seismic Assessment of a Mid-Rise Reinforced Concrete Building Using SHADE Atlas Seismic Hazard Parameters
+        </h1>
+
+        <p class="text-xs sm:text-sm font-mono text-slate-500 border-b border-slate-100 pb-4">
+          Lead Researcher / Structural Modeler &nbsp;|&nbsp; Mapúa Malayan Colleges Mindanao &nbsp;|&nbsp; 2026
+        </p>
+
+        <!-- Key Engineering Metrics Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+          <div class="p-4 rounded-xl bg-navy-50 border border-navy-800/10">
+            <div class="text-xs font-mono text-navy-700 uppercase font-semibold">Base Story Shear</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-1">+30% to +70%</div>
+            <p class="text-xs text-slate-600 mt-1">Higher seismic demand under ASCE 7-05 vs. UBC 1997 (NSCP 2015).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="text-xs font-mono text-amber-800 uppercase font-semibold">Drift Limit Check</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-amber-900 mt-1">0.020 vs 0.025</div>
+            <p class="text-xs text-slate-600 mt-1">1st floor critical &amp; 2nd floor marginal under stricter ASCE 7-05 limit.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+            <div class="text-xs font-mono text-rose-800 uppercase font-semibold">Structural Deficiency</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-rose-900 mt-1">Soft-Story</div>
+            <p class="text-xs text-slate-600 mt-1">Ground-level lateral stiffness irregularity concentrates seismic forces.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="text-xs font-mono text-emerald-800 uppercase font-semibold">FEMA 547 Retrofit</div>
+            <div class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1">Global Stiffening</div>
+            <p class="text-xs text-slate-600 mt-1">RC shear walls &amp; anchored steel braced frames to restore stiffness.</p>
+          </div>
+        </div>
+
+        <!-- Interactive Case Study Sub-Tabs -->
+        <div class="pt-4">
+          <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3" role="tablist">
+            <button onclick="switchThesisTab('scope')" id="tab-btn-scope" class="thesis-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-navy-800 text-white transition">
+              Scope &amp; Methodology
+            </button>
+            <button onclick="switchThesisTab('findings')" id="tab-btn-findings" class="thesis-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Code Comparison &amp; Findings
+            </button>
+            <button onclick="switchThesisTab('retrofit')" id="tab-btn-retrofit" class="thesis-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              FEMA 547 Retrofit Strategy
+            </button>
+          </div>
+
+          <div id="thesis-tab-scope" class="thesis-tab-panel pt-4 space-y-3 text-sm text-slate-700 leading-relaxed">
+            <ul class="space-y-2.5 list-disc pl-5">
+              <li><strong>Multi-Building Finite Element Modeling:</strong> Modeled Academic Building 01 (primary reference) alongside two comparative mid-rise reinforced concrete buildings located in Davao City and Davao de Oro using <strong>Midas Gen</strong>.</li>
+              <li><strong>Comprehensive Load Application:</strong> Integrated architectural, structural, and geotechnical parameters to evaluate structural behavior under dead, live, wind, and earthquake load combinations.</li>
+              <li><strong>Site-Specific Seismic Hazard Parameters:</strong> Extracted mapped spectral acceleration parameters (<span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">Ss</span> and <span class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">S1</span>) from the PHIVOLCS <strong>SHADE Atlas</strong> to compare ASCE 7-05 spectral response against UBC 1997 provisions adopted in NSCP 2015.</li>
+            </ul>
+          </div>
+
+          <div id="thesis-tab-findings" class="thesis-tab-panel hidden pt-4 space-y-3 text-sm text-slate-700 leading-relaxed">
+            <ul class="space-y-2.5 list-disc pl-5">
+              <li><strong>Story Shear Amplification:</strong> Base story shears under ASCE 7-05 were <strong>30–70% higher</strong> than UBC 1997 / NSCP 2015 due to refined site-specific spectral parameters and updated response spectrum representation.</li>
+              <li><strong>Interstory Drift Exceedances:</strong> While UBC 1997 drift checks (allowable limit = <span class="font-mono text-xs">0.025</span>) remained acceptable, ASCE 7-05’s stricter drift limit (<span class="font-mono text-xs">0.020</span>) flagged the <strong>first floor as critical</strong> and the <strong>second floor as marginal</strong>.</li>
+              <li><strong>Soft-Story Irregularity:</strong> Checklist evaluation classified the structure as globally deficient due to reduced lateral stiffness at the ground story concentrating inelastic demand.</li>
+            </ul>
+          </div>
+
+          <div id="thesis-tab-retrofit" class="thesis-tab-panel hidden pt-4 space-y-3 text-sm text-slate-700 leading-relaxed">
+            <ul class="space-y-2.5 list-disc pl-5">
+              <li><strong>FEMA 547 Rehabilitation Framework:</strong> Selected global structural stiffening solutions tailored for mid-rise reinforced concrete frames exhibiting soft-story behavior.</li>
+              <li><strong>Option 1 — Reinforced Concrete Shear Walls:</strong> Strategically placed shear wall bays to absorb lateral base shear and control ground-floor interstory drift within the 0.020 threshold.</li>
+              <li><strong>Option 2 — Anchored Steel Braced Frames:</strong> Concentric steel bracing anchored to existing RC columns/beams to restore uniform vertical stiffness distribution with minimal disruption to building footprint.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thesis preview images (rendered from SITE config) -->
+      <div id="thesis-gallery"></div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE 4: CREDENTIALS
+    ====================================================================== -->
+    <section id="page-credentials" class="page-view page-transition hidden space-y-8">
+      <!-- Top Back Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-navy-800 border border-slate-200 text-xs sm:text-sm font-semibold shadow-sm transition">
+          <span>← Back to Home</span>
+        </button>
+        <div class="text-xs font-mono text-slate-500">Page 4 of 5 • Credentials</div>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="text-xl sm:text-3xl font-extrabold text-navy-900">Credentials</h1>
+        <p class="text-xs sm:text-sm text-slate-600">A selection of relevant certificates and trainings. Click a certificate to open the full document, or to enlarge its preview.</p>
+      </div>
+      <div id="credentials-list" class="space-y-10"></div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE 5: CONTACT INFO
+    ====================================================================== -->
+    <section id="page-contact" class="page-view page-transition hidden space-y-8">
+      <!-- Top Back Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-navy-800 border border-slate-200 text-xs sm:text-sm font-semibold shadow-sm transition">
+          <span>← Back to Home</span>
+        </button>
+        <div class="text-xs font-mono text-slate-500">Page 5 of 5 • Contact Info</div>
+      </div>
+
+      <h1 class="text-xl sm:text-3xl font-extrabold text-navy-900">Contact Info</h1>
+
+      <!-- Interactive Contact Panel -->
+      <div class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 shadow-md">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <div class="lg:col-span-1 space-y-2">
+            <div class="text-xs font-mono text-sky-300 uppercase tracking-wider">Get In Touch</div>
+            <h2 class="text-xl sm:text-2xl font-bold">Ready for Structural, CAD/BIM &amp; Estimation Roles</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Available for local projects in Davao City and remote international engineering, Revit/AutoCAD drafting, or quantity takeoff opportunities.
+            </p>
+          </div>
+
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Email Card -->
+            <div class="bg-navy-800/80 border border-navy-700 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-mono text-slate-400">EMAIL ADDRESS</div>
+                <div class="text-xs sm:text-sm font-medium text-white break-all mt-0.5">mohamadysahlaguiab12345@gmail.com</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <a href="mailto:mohamadysahlaguiab12345@gmail.com" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-navy-900 font-semibold text-xs transition">
+                  Send Email
+                </a>
+                <button onclick="copyText('mohamadysahlaguiab12345@gmail.com', 'Email copied to clipboard!')" class="px-3 py-1.5 rounded-lg bg-navy-700 hover:bg-navy-600 text-white text-xs font-medium transition">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <!-- Phone Card -->
+            <div class="bg-navy-800/80 border border-navy-700 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-mono text-slate-400">PHONE / WHATSAPP</div>
+                <div class="text-xs sm:text-sm font-medium text-white mt-0.5">+63 995 743 0005</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <a href="tel:+639957430005" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-navy-900 font-semibold text-xs transition">
+                  Call Now
+                </a>
+                <button onclick="copyText('+63 995 743 0005', 'Phone number copied to clipboard!')" class="px-3 py-1.5 rounded-lg bg-navy-700 hover:bg-navy-600 text-white text-xs font-medium transition">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <!-- LinkedIn Card -->
+            <div class="bg-navy-800/80 border border-navy-700 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-mono text-slate-400">LINKEDIN PROFILE</div>
+                <div class="text-xs sm:text-sm font-medium text-white truncate mt-0.5">linkedin.com/in/mohamad-ysah-laguiab</div>
+              </div>
+              <div>
+                <a href="https://www.linkedin.com/in/mohamad-ysah-laguiab" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-navy-900 font-semibold text-xs transition">
+                  <span>Open LinkedIn</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Location Card -->
+            <div class="bg-navy-800/80 border border-navy-700 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-mono text-slate-400">BASE LOCATION</div>
+                <div class="text-xs sm:text-sm font-medium text-white mt-0.5">Davao City, Philippines</div>
+              </div>
+              <div class="text-xs font-mono text-emerald-300">
+                UTC+8 • Open to Remote &amp; On-Site
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resume / CV download -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="w-11 h-11 rounded-xl bg-navy-800 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">Résumé / Curriculum Vitae</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Download a copy of my résumé (PDF).</p>
+          </div>
+        </div>
+        <a id="resume-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="return resumeClick(event)" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm shadow-sm transition self-start sm:self-auto">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span>Download Résumé</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        © 2026 <strong class="text-slate-700">Mohamad Ysah Omar Laguiab, RCE</strong> • Davao City, Philippines
+      </div>
+      <div class="flex items-center gap-4 font-mono">
+        <button onclick="navigateTo('home')" class="hover:text-navy-800 transition">Home</button>
+        <button onclick="navigateTo('projects')" class="hover:text-navy-800 transition">Projects &amp; Skills</button>
+        <button onclick="navigateTo('academics')" class="hover:text-navy-800 transition">Academics</button>
+        <button onclick="navigateTo('credentials')" class="hover:text-navy-800 transition">Credentials</button>
+        <button onclick="navigateTo('contact')" class="hover:text-navy-800 transition">Contact Info</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    // Current active page state
+    let currentPage = 'home';
+
+    // Navigate between the 5 portfolio pages: home, projects, academics, credentials, contact
+    function navigateTo(pageId, subTarget = null) {
+      currentPage = pageId;
+
+      // Hide all pages
+      document.querySelectorAll('.page-view').forEach(section => {
+        section.classList.add('hidden');
+      });
+
+      // Show selected page with fresh animation
+      const activeSection = document.getElementById('page-' + pageId);
+      if (activeSection) {
+        activeSection.classList.remove('hidden');
+        activeSection.classList.remove('page-transition');
+        void activeSection.offsetWidth; // trigger reflow
+        activeSection.classList.add('page-transition');
+      }
+
+      // Update top navigation active button styling
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.classList.add('bg-navy-800', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'hover:text-navy-900');
+        } else {
+          btn.classList.remove('bg-navy-800', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'hover:text-navy-900');
+        }
+      });
+
+      // Optional sub-section jump, e.g. navigateTo('projects', 'hospital') scrolls to #section-hospital
+      if (subTarget) {
+        setTimeout(() => {
+          const el = document.getElementById('section-' + subTarget);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+        return;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Switch sub-tabs inside Structural & Thesis Case Study
+    function switchThesisTab(tabKey) {
+      document.querySelectorAll('.thesis-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-navy-800', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+      });
+      const activeBtn = document.getElementById('tab-btn-' + tabKey);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-navy-800', 'text-white');
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+      }
+
+      document.querySelectorAll('.thesis-tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById('thesis-tab-' + tabKey);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+      }
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Copy to Clipboard Helper (execCommand fallback safe for iframes)
+    function copyText(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Could not copy text');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    // =====================================================================
+    // SITE CONTENT — edit this block to update images, links and documents
+    // ---------------------------------------------------------------------
+    // • Images: drop files into an "images" folder next to this HTML file and
+    //   keep the names below (or change the names here). Until a file exists,
+    //   a neutral placeholder shows its expected file name.
+    // • docUrl / file / resume.url: paste a Google Drive share link
+    //   (set to "Anyone with the link can view") or a relative file path.
+    //   While empty, clicking shows a "coming soon" message instead of a dead link.
+    // =====================================================================
+    const SITE = {
+      resume: { url: 'files/Laguiab_Mohamad Ysah (Resume).pdf' },   // e.g. 'files/Laguiab_Resume.pdf' or a Google Drive link
+
+      majorProjects: [
+        {
+          id: 'hospital', number: '01',
+          title: 'Proposed 5-Storey Reinforced Concrete (RC) Hospital Building',
+          tags: ['Reinforced Concrete', '5 Storeys', 'Hospital'],
+          description: 'A proposed five-storey reinforced concrete hospital building. Selected previews are shown here; the plans and structural analysis are available as PDFs.',
+          plansUrl: '',      // Google Drive link to the plans PDF
+          analysisUrl: '',   // Google Drive link to the structural analysis PDF
+          images: ['images/hospital-1.jpg', 'images/hospital-2.jpg', 'images/hospital-3.jpg']
+        },
+        {
+          id: 'steel', number: '02',
+          title: '4-Storey Steel Academic Building',
+          tags: ['Structural Steel', '4 Storeys', 'Academic Building'],
+          description: 'A four-storey structural steel academic building. Selected previews are shown here; the plans and structural analysis are available as PDFs.',
+          plansUrl: '',      // Google Drive link to the plans PDF
+          analysisUrl: '',   // Google Drive link to the structural analysis PDF
+          images: ['images/steel-1.jpg', 'images/steel-2.jpg', 'images/steel-3.jpg']
+        },
+        {
+          id: 'revit', number: '03',
+          title: '8-Storey Reinforced Concrete Building – BIM Revit Structure 2026',
+          status: 'Ongoing',
+          tags: ['Revit Structure 2026', 'Rebar Modeling', 'Quantity Takeoff', 'Schedules', 'Structural Drawings'],
+          description: 'Modeling an 8-storey reinforced concrete building in Revit Structure, including reinforcement (rebar) modeling, quantity takeoff, schedules, and structural drawings.',
+          course: {
+            title: 'BIM Revit Structure 2026: RC Building, Rebar & Shop Drawing',
+            url: 'https://www.udemy.com/course/bim-revit-structure-reinforced-concrete-full-course/'
+          },
+          galleryLabel: 'Selected progress and outputs',
+          images: ['images/revit-1.jpg', 'images/revit-2.jpg', 'images/revit-3.jpg', 'images/revit-4.jpg']
+        }
+      ],
+
+      // Pictures only. Add or remove paths in "images" freely (1-4 or more).
+      otherProjects: [
+        {
+          title: '2-Storey Residential Building Cost Estimation',
+          images: ['images/residential-cost-1.jpg', 'images/residential-cost-2.jpg']
+        },
+        {
+          title: 'Proposed 2-Storey Residential Building',
+          images: ['images/residential-design-1.jpg', 'images/residential-design-2.jpg', 'images/residential-design-3.jpg']
+        }
+      ],
+
+      // Thesis (shown on the Academics page): images open the full thesis PDF
+      thesis: {
+        title: 'Linear Seismic Assessment of a Mid-Rise Reinforced Concrete Building Using SHADE Atlas Seismic Hazard Parameters',
+        docUrl: '',   // Google Drive link to the complete thesis PDF
+        images: ['images/thesis-1.jpg', 'images/thesis-2.jpg', 'images/thesis-3.jpg']
+      },
+
+      // Certificate of completion shown under Engineering Experience (Projects & Skills page).
+      // file is optional: a link to the full certificate; leave '' to just enlarge the preview.
+      experienceCertificate: {
+        title: 'Certificate of Completion',
+        issuer: 'AC Pama Engineering Consultancy',
+        preview: 'images/certs/internship-completion.jpg',
+        file: ''
+      },
+
+      // category: 'licenses' | 'seminars' | 'achievements'
+      // show: false hides an entry from the page without deleting it (remove that flag, or set true, to display it)
+      // preview = small certificate image; file = link to the full document (optional)
+      credentials: [
+        { category: 'licenses', show: false, badge: 'PRC', title: 'Registered Civil Engineer (RCE)',
+          issuer: 'Professional Regulation Commission (PRC), Philippines', date: '2026', note: 'Active license',
+          preview: 'images/certs/rce.jpg', file: '' },
+        { category: 'licenses', badge: 'SO2', title: 'Safety Officer 2 (SO2)',
+          issuer: 'Construction Occupational Safety and Health (COSH) Training', date: 'April 2025',
+          preview: 'images/certs/so2.jpg', file: '' },
+        { category: 'seminars', badge: 'SEAD', title: 'Structural Analysis & Design of a Four-Storey Reinforced Building with Seismic Detailing',
+          issuer: 'Structural Engineers Association of Davao, Inc. (SEAD)', date: 'March 2025',
+          preview: 'images/certs/sead-seminar.jpg', file: '' },
+        { category: 'seminars', show: false, badge: 'IP', title: 'Intellectual Property: Patents, Copyrights, and Trademarks',
+          issuer: 'Lyceum of the Philippines – Davao', date: 'March 2025',
+          preview: 'images/certs/ip-seminar.jpg', file: '' },
+        { category: 'seminars', badge: 'MIDAS', title: 'PACEATAB 2025: Battle of the Seven CEs (MIDAS Speed Build)',
+          issuer: 'Mapúa Malayan Colleges Mindanao', date: 'February 2025',
+          preview: 'images/certs/paceatab-2025.jpg', file: '' },
+        { category: 'seminars', show: false, badge: 'CONGRESS', title: '14th Engineering Congress',
+          issuer: 'Mapúa Malayan Colleges Mindanao', date: 'April 2024',
+          preview: 'images/certs/engineering-congress-14.jpg', file: '' }
+      ]
+    };
+
+    const CREDENTIAL_GROUPS = [
+      { key: 'licenses', label: 'Professional Certifications' },
+      { key: 'seminars', label: 'Seminars, Workshops & Trainings' },
+      { key: 'achievements', label: 'Achievements & Other Qualifications' }
+    ];
+
+    // ---------- helpers ----------
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Neutral placeholder shown when an image file is not there yet
+    function imgFail(img) {
+      const ph = document.createElement('div');
+      ph.className = 'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-slate-100 text-slate-400';
+      const badge = img.dataset.badge ? '<span class="font-mono font-bold text-lg text-slate-500">' + esc(img.dataset.badge) + '</span>' : '';
+      ph.innerHTML =
+        '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4-4a3 3 0 014 0l4 4m-2-2l1-1a3 3 0 014 0l2 2M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z"></path></svg>' +
+        badge +
+        '<span class="text-[10px] font-mono px-2 text-center break-all">' + esc(img.getAttribute('src')) + '</span>';
+      img.replaceWith(ph);
+    }
+
+    const IMG_ATTRS = 'loading="lazy" onload="this.dataset.ok=\'1\'" onerror="imgFail(this)"';
+
+    // Link to an external document (Google Drive etc.); shows a message while no URL is set
+    function docClick(e, a) {
+      if (a.getAttribute('href') === '#') {
+        e.preventDefault();
+        showToast('PDF coming soon');
+        return false;
+      }
+      return true;
+    }
+
+    // PDF button (primary = filled, otherwise outlined); shows a message while no URL is set
+    function docBtn(url, label, primary) {
+      const cls = primary
+        ? 'bg-navy-800 hover:bg-navy-900 text-white border border-navy-800'
+        : 'bg-white hover:bg-navy-50 text-navy-800 border border-navy-800/40';
+      return '<a href="' + (url ? esc(url) : '#') + '" target="_blank" rel="noopener noreferrer" onclick="return docClick(event, this)" ' +
+        'class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition ' + cls + '"><span>' + esc(label) + '</span><span>↗</span></a>';
+    }
+
+    // Image tile that opens a PDF link
+    function docTile(src, alt, url) {
+      return '<a href="' + (url ? esc(url) : '#') + '" target="_blank" rel="noopener noreferrer" onclick="return docClick(event, this)" ' +
+        'class="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-navy-700" title="Open full document (PDF)">' +
+        '<img src="' + esc(src) + '" alt="' + esc(alt) + '" ' + IMG_ATTRS + ' class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105">' +
+        '<span class="absolute inset-0 bg-navy-900/0 group-hover:bg-navy-900/25 transition flex items-end justify-end p-2">' +
+        '<span class="opacity-0 group-hover:opacity-100 transition bg-white text-navy-900 text-[11px] font-semibold px-2 py-1 rounded-md shadow">Open PDF ↗</span></span></a>';
+    }
+
+    // Image tile that enlarges in the lightbox
+    function zoomTile(src, alt, title, sub) {
+      return '<button type="button" onclick="viewImage(this)" data-title="' + esc(title) + '" data-sub="' + esc(sub) + '" ' +
+        'class="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-navy-700">' +
+        '<img src="' + esc(src) + '" alt="' + esc(alt) + '" ' + IMG_ATTRS + ' class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105">' +
+        '<span class="absolute inset-0 bg-navy-900/0 group-hover:bg-navy-900/25 transition flex items-end justify-end p-2">' +
+        '<span class="opacity-0 group-hover:opacity-100 transition bg-white text-navy-900 text-[11px] font-semibold px-2 py-1 rounded-md shadow">Enlarge</span></span></button>';
+    }
+
+    function viewImage(btn) {
+      const img = btn.querySelector('img');
+      if (!img || img.dataset.ok !== '1') {
+        showToast(btn.dataset.msg || 'Image coming soon');
+        return;
+      }
+      const body = document.getElementById('lightbox-body');
+      body.innerHTML = '';
+      const full = document.createElement('img');
+      full.src = img.src;
+      full.alt = img.alt;
+      full.className = 'max-h-[68vh] w-auto rounded-lg shadow';
+      body.appendChild(full);
+      document.getElementById('lightbox-title').textContent = btn.dataset.title || '';
+      document.getElementById('lightbox-subtitle').textContent = btn.dataset.sub || '';
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    const gridClass = n => n <= 2 ? 'grid-cols-1 sm:grid-cols-2 max-w-2xl' : n === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4';
+
+    // ---------- renderers ----------
+    function renderHomeFeatured() {
+      const el = document.getElementById('home-featured');
+      el.innerHTML = SITE.majorProjects.map(p =>
+        '<div onclick="navigateTo(\'projects\', \'' + p.id + '\')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-navy-700 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">' +
+          '<div>' +
+            '<div class="relative h-44 bg-slate-100 overflow-hidden">' +
+              '<img src="' + esc(p.images[0]) + '" alt="' + esc(p.title) + '" ' + IMG_ATTRS + ' class="absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-105">' +
+              '<span class="absolute top-3 left-3 text-[10px] font-mono bg-navy-900/85 text-sky-100 px-2 py-0.5 rounded">PROJECT ' + p.number + '</span>' +
+              (p.status ? '<span class="absolute top-3 right-3 text-[10px] font-mono bg-amber-500 text-white px-2 py-0.5 rounded uppercase">' + esc(p.status) + '</span>' : '') +
+            '</div>' +
+            '<div class="p-5 space-y-3">' +
+              '<div class="flex flex-wrap gap-1.5">' + p.tags.slice(0, 3).map((t, i) =>
+                '<span class="text-[11px] font-mono ' + (i === 0 ? 'bg-navy-50 text-navy-800 font-medium' : 'bg-slate-100 text-slate-700') + ' px-2 py-0.5 rounded">' + esc(t) + '</span>').join('') + '</div>' +
+              '<h3 class="font-bold text-slate-900 text-base group-hover:text-navy-800 transition leading-snug">' + esc(p.title) + '</h3>' +
+            '</div>' +
+          '</div>' +
+          '<div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-navy-800 group-hover:bg-navy-50 transition">' +
+            '<span>View Project</span><span class="transform group-hover:translate-x-1 transition">→</span>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function renderMajorProjects() {
+      const el = document.getElementById('major-projects');
+      el.innerHTML = SITE.majorProjects.map(p => {
+        const hasDocs = 'plansUrl' in p || 'analysisUrl' in p;
+        const titleHtml = esc(p.title);
+        const tiles = p.images.map((src, i) =>
+          zoomTile(src, p.title + ' – image ' + (i + 1), p.title, 'Image ' + (i + 1) + ' of ' + p.images.length)
+        ).join('');
+        return '<article id="section-' + p.id + '" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+          '<div class="p-6 sm:p-8 space-y-5">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="px-2.5 py-1 rounded-md bg-navy-800 text-white text-xs font-mono font-medium">PROJECT ' + p.number + '</span>' +
+              (p.status ? '<span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 border border-amber-200 text-xs font-mono font-semibold uppercase">' + esc(p.status) + '</span>' : '') +
+              p.tags.map((t, i) => '<span class="px-2.5 py-1 rounded-md text-xs font-mono ' + (i === 0 ? 'bg-navy-50 text-navy-800' : 'bg-slate-100 text-slate-700') + '">' + esc(t) + '</span>').join('') +
+            '</div>' +
+            '<h3 class="text-xl sm:text-2xl font-extrabold text-navy-900 leading-tight">' + titleHtml + '</h3>' +
+            (p.description ? '<p class="text-sm text-slate-600 leading-relaxed max-w-3xl">' + esc(p.description) + '</p>' : '') +
+            (p.course ? '<p class="text-xs sm:text-sm text-slate-600">Based on the Udemy course <a href="' + esc(p.course.url) + '" target="_blank" rel="noopener noreferrer" class="font-semibold text-navy-800 hover:text-navy-700 underline underline-offset-2">' + esc(p.course.title) + ' ↗</a></p>' : '') +
+            (p.galleryLabel ? '<div class="text-xs font-mono uppercase tracking-wider text-slate-500">' + esc(p.galleryLabel) + '</div>' : '') +
+            '<div class="grid ' + gridClass(p.images.length) + ' gap-3">' + tiles + '</div>' +
+            (hasDocs
+              ? '<div class="flex flex-wrap gap-3">' + docBtn(p.plansUrl, 'View Plans (PDF)', true) + docBtn(p.analysisUrl, 'View Structural Analysis (PDF)', false) + '</div>'
+              : '') +
+          '</div></article>';
+      }).join('');
+    }
+
+    function renderOtherProjects() {
+      const el = document.getElementById('other-projects');
+      el.innerHTML = SITE.otherProjects.map(p =>
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">' +
+          '<h3 class="font-bold text-slate-900 text-base sm:text-lg">' + esc(p.title) + '</h3>' +
+          '<div class="grid ' + gridClass(p.images.length) + ' gap-3">' +
+            p.images.map((src, i) => zoomTile(src, p.title + ' – image ' + (i + 1), p.title, 'Image ' + (i + 1) + ' of ' + p.images.length)).join('') +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function renderThesis() {
+      const el = document.getElementById('thesis-gallery');
+      const th = SITE.thesis;
+      const href = th.docUrl ? esc(th.docUrl) : '#';
+      el.innerHTML =
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">' +
+          '<div class="text-xs font-mono uppercase tracking-wider text-slate-500">Selected thesis pages &amp; outputs</div>' +
+          '<div class="grid ' + gridClass(th.images.length) + ' gap-3">' +
+            th.images.map((src, i) => docTile(src, th.title + ' – preview ' + (i + 1), th.docUrl)).join('') +
+          '</div>' +
+          '<div><a href="' + href + '" target="_blank" rel="noopener noreferrer" onclick="return docClick(event, this)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm shadow-sm transition"><span>View Full Thesis (PDF)</span><span>↗</span></a></div>' +
+        '</div>';
+    }
+
+    function renderExperienceCert() {
+      const el = document.getElementById('experience-cert');
+      const c = SITE.experienceCertificate;
+      if (!el || !c) return;
+      el.innerHTML =
+        '<div class="flex items-center gap-4 pt-3">' +
+          '<div class="w-36 sm:w-44 shrink-0">' + zoomTile(c.preview, c.title + ' – ' + c.issuer, c.title, c.issuer).replace('<button type="button"', '<button type="button" data-msg="Certificate preview coming soon"') + '</div>' +
+          '<div class="space-y-1">' +
+            '<div class="text-[11px] font-mono uppercase tracking-wider text-navy-700 font-semibold">' + esc(c.title) + '</div>' +
+            '<div class="text-xs text-slate-600">' + esc(c.issuer) + '</div>' +
+            (c.file ? '<a href="' + esc(c.file) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-800 hover:text-navy-700">View full certificate <span>↗</span></a>' : '') +
+          '</div>' +
+        '</div>';
+    }
+
+    function openCred(i) {
+      const c = SITE.credentials[i];
+      if (c.file) { window.open(c.file, '_blank', 'noopener'); return; }
+      viewImage(document.getElementById('cred-thumb-' + i));
+    }
+
+    function renderCredentials() {
+      const el = document.getElementById('credentials-list');
+      el.innerHTML = CREDENTIAL_GROUPS.map(g => {
+        const items = SITE.credentials.map((c, i) => ({ c, i })).filter(x => x.c.category === g.key && x.c.show !== false);
+        if (!items.length) return '';
+        return '<div class="space-y-4">' +
+          '<div class="flex items-center gap-3"><h2 class="text-lg sm:text-xl font-bold text-navy-900">' + esc(g.label) + '</h2>' +
+          '<span class="text-xs font-mono text-slate-500 bg-white px-2.5 py-0.5 rounded-md border border-slate-200">' + items.length + '</span></div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">' +
+          items.map(({ c, i }) =>
+            '<div class="bg-white rounded-2xl border border-slate-200 hover:border-navy-700 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">' +
+              '<button type="button" id="cred-thumb-' + i + '" onclick="openCred(' + i + ')" data-title="' + esc(c.title) + '" data-sub="' + esc(c.issuer + ' • ' + c.date) + '" data-msg="Certificate preview coming soon" ' +
+                'class="group relative block aspect-[4/3] w-full overflow-hidden bg-slate-100 border-b border-slate-200 focus:outline-none" title="' + (c.file ? 'Open full certificate' : 'Enlarge preview') + '">' +
+                '<img src="' + esc(c.preview) + '" alt="' + esc(c.title) + ' certificate preview" data-badge="' + esc(c.badge || '') + '" ' + IMG_ATTRS + ' class="absolute inset-0 w-full h-full object-cover object-top transition duration-300 group-hover:scale-105">' +
+              '</button>' +
+              '<div class="p-4 flex flex-col flex-grow gap-1.5">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-[11px] font-mono text-navy-700 font-semibold">' + esc(c.date) + '</span>' +
+                  (c.note ? '<span class="text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded uppercase">' + esc(c.note) + '</span>' : '') +
+                '</div>' +
+                '<h3 class="font-bold text-slate-900 text-sm leading-snug">' + esc(c.title) + '</h3>' +
+                '<p class="text-xs text-slate-600">' + esc(c.issuer) + '</p>' +
+                '<div class="pt-2 mt-auto">' +
+                  (c.file
+                    ? '<a href="' + esc(c.file) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-800 hover:text-navy-700">View full certificate <span>↗</span></a>'
+                    : '<span class="text-xs text-slate-400">Full document not available</span>') +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          ).join('') +
+          '</div></div>';
+      }).join('');
+    }
+
+    // Résumé / CV button
+    function setResume() {
+      const a = document.getElementById('resume-btn');
+      if (SITE.resume.url) {
+        a.href = SITE.resume.url;
+        if (!/^https?:/i.test(SITE.resume.url)) a.setAttribute('download', '');
+      }
+    }
+    function resumeClick(e) {
+      if (!SITE.resume.url) {
+        e.preventDefault();
+        showToast('Résumé will be available soon');
+        return false;
+      }
+      return true;
+    }
+
+    function renderAll() {
+      renderHomeFeatured();
+      renderMajorProjects();
+      renderOtherProjects();
+      renderThesis();
+      renderExperienceCert();
+      renderCredentials();
+      setResume();
+    }
+
+    // Initialize default page state on load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      navigateTo('home');
+    });
+  </script>
+</body>
+</html>
